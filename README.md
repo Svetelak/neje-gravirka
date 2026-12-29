@@ -49,3 +49,7 @@ Po zastavení nabídne aplikace **Navázat od … mm**, ručně jde řádek nast
 - Když pálení začíná méně než 3 mm od horního kraje, aplikace upozorní a nabídne posunutí.
 
 Nastavení, rozbalené panely a historie posledních 100 tisků jsou v `%APPDATA%\NejeGravirka` (`nastaveni.json`, `historie.json`). Simulátor se do historie nezapisuje.
+
+## Licence
+
+MIT, viz [LICENSE](LICENSE).
