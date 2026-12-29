@@ -1,0 +1,403 @@
+<Window x:Class="NejeGravirka.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="clr-namespace:NejeGravirka.App.ViewModely"
+        xmlns:o="clr-namespace:NejeGravirka.App.Ovladani"
+        Title="{o:Preklad 'NEJE Gravírka'}" Width="1320" Height="860" MinWidth="1080" MinHeight="700"
+        WindowStartupLocation="CenterScreen" AllowDrop="True" Drop="PriPusteni" DragOver="PriTazeni" Closing="PriZavirani"
+        Background="#15181E" Foreground="#E8EBF0" FontFamily="Segoe UI" FontSize="13">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="Viditelnost" />
+        <SolidColorBrush x:Key="Panel" Color="#1D2129" />
+        <SolidColorBrush x:Key="Tlumena" Color="#9AA3B2" />
+        <SolidColorBrush x:Key="Akcent" Color="#FF8A1F" />
+        <Style x:Key="Nadpis" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+        <Style x:Key="Popisek" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Tlumena}" />
+            <Setter Property="Margin" Value="0,10,0,4" />
+        </Style>
+        <Style x:Key="Karta" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource Panel}" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="Margin" Value="0,0,0,12" />
+        </Style>
+        <Style x:Key="SbalovaciHlavicka" TargetType="ToggleButton">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <DockPanel Background="Transparent">
+                            <Path x:Name="Sipka" DockPanel.Dock="Right" Data="M0,0 L5,5 L10,0" Stroke="{StaticResource Tlumena}" StrokeThickness="1.6"
+                                  VerticalAlignment="Center" Margin="8,0,2,0" RenderTransformOrigin="0.5,0.5" />
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </DockPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True"><Setter TargetName="Sipka" Property="RenderTransform"><Setter.Value><RotateTransform Angle="180" /></Setter.Value></Setter></Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Sipka" Property="Stroke" Value="{StaticResource Akcent}" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SbalovaciVnitrni" TargetType="Expander">
+            <Setter Property="Foreground" Value="#E8EBF0" />
+            <Setter Property="Margin" Value="0,12,0,0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Expander">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                            <StackPanel>
+                                <ToggleButton Style="{StaticResource SbalovaciHlavicka}" AutomationProperties.Name="{TemplateBinding Header}"
+                                              IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                                    <TextBlock Text="{Binding Header, RelativeSource={RelativeSource AncestorType=Expander}}" x:Name="Nadpis"
+                                               Foreground="{StaticResource Tlumena}" TextWrapping="Wrap" />
+                                </ToggleButton>
+                                <ContentPresenter x:Name="Obsah" Margin="0,10,0,0" Visibility="Collapsed" />
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsExpanded" Value="True"><Setter TargetName="Obsah" Property="Visibility" Value="Visible" /></Trigger>
+                            <!-- Písmo jen pro nadpis; nastavené na Expanderu by ho zdědil i obsah. -->
+                            <Trigger Property="Tag" Value="Karta">
+                                <Setter TargetName="Nadpis" Property="Foreground" Value="#E8EBF0" />
+                                <Setter TargetName="Nadpis" Property="FontSize" Value="15" />
+                                <Setter TargetName="Nadpis" Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Sbalovaci" TargetType="Expander" BasedOn="{StaticResource SbalovaciVnitrni}">
+            <Setter Property="Background" Value="{StaticResource Panel}" />
+            <Setter Property="Tag" Value="Karta" />
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="Margin" Value="0,0,0,12" />
+        </Style>
+        <Style x:Key="Hlavni" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource Akcent}" />
+            <Setter Property="Foreground" Value="#1A1206" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Telo" Background="{TemplateBinding Background}" CornerRadius="7" Padding="18,11">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Telo" Property="Opacity" Value="0.88" /></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Telo" Property="BorderBrush" Value="White" />
+                                <Setter TargetName="Telo" Property="BorderThickness" Value="2" />
+                                <Setter TargetName="Telo" Property="Padding" Value="16,9" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Telo" Property="Opacity" Value="0.35" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Stop" TargetType="Button" BasedOn="{StaticResource Hlavni}">
+            <Setter Property="Background" Value="#D92D3A" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+    </Window.Resources>
+    <Window.InputBindings>
+        <KeyBinding Key="Escape" Command="{Binding ZastavitPrikaz}" />
+    </Window.InputBindings>
+
+    <Grid>
+        <!-- Pod potvrzením nesmí jít klávesnicí změnit motiv ani hodnoty. -->
+        <Grid Margin="16" IsEnabled="{Binding PotvrzeniViditelne, Converter={x:Static v:Opak.Instance}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="290" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="290" />
+            </Grid.ColumnDefinitions>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto" IsEnabled="{Binding LzeUpravovat}">
+                <StackPanel>
+                    <Border Style="{StaticResource Karta}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Nadpis}" Text="{o:Preklad 'Motiv'}" />
+                            <Button Content="{o:Preklad 'Otevřít obrázek…'}" Click="PriOtevreni" HorizontalAlignment="Stretch" />
+                            <TextBlock Text="{Binding NazevMotivu}" TextTrimming="CharacterEllipsis" Margin="0,8,0,0" ToolTip="{Binding NazevMotivu}" />
+                            <TextBlock Style="{StaticResource Popisek}" Text="{o:Preklad 'nebo text'}" />
+                            <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" MinHeight="54" MaxHeight="120" VerticalScrollBarVisibility="Auto" />
+                            <ComboBox ItemsSource="{Binding Pisma}" SelectedItem="{Binding Pismo}" DisplayMemberPath="Source" Margin="0,8,0,0" HorizontalAlignment="Stretch" />
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <CheckBox Content="{o:Preklad 'Tučně'}" IsChecked="{Binding Tucne}" />
+                                <CheckBox Content="{o:Preklad 'Kurzíva'}" IsChecked="{Binding Kurziva}" Margin="12,0,0,0" />
+                            </StackPanel>
+                            <Button Content="{o:Preklad 'Použít text'}" Command="{Binding PouzitTextPrikaz}" HorizontalAlignment="Stretch" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <Expander Style="{StaticResource Sbalovaci}" Header="{o:Preklad 'Více motivů najednou'}" IsExpanded="{Binding Panely.Motivy}">
+                        <StackPanel>
+                            <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Tlumena}" Text="{o:Preklad 'Hotový motiv přidej k tisku a vyber další. Každý si pamatuje svůj výkon a dobu pálení.'}" />
+                            <Button Content="{o:Preklad 'Přidat motiv k tisku'}" Command="{Binding PridatVrstvuPrikaz}" HorizontalAlignment="Stretch" Margin="0,8,0,0" />
+                            <StackPanel Visibility="{Binding MaVrstvy, Converter={StaticResource Viditelnost}}">
+                                <ListBox ItemsSource="{Binding Vrstvy}" SelectedItem="{Binding VybranaVrstva}" DisplayMemberPath="Popis" MaxHeight="190" Margin="0,8,0,8"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+                                <WrapPanel>
+                                    <Button Content="{o:Preklad 'Upravit'}" Command="{Binding UpravitVrstvuPrikaz}" Margin="0,0,6,0" />
+                                    <Button Content="{o:Preklad 'Odebrat'}" Command="{Binding OdebratVrstvuPrikaz}" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </Expander>
+                    <Expander Style="{StaticResource Sbalovaci}" Header="{o:Preklad 'Převod na body'}" IsExpanded="{Binding Panely.Prevod}">
+                        <StackPanel>
+                            <ComboBox ItemsSource="{Binding Zpusoby}" SelectedItem="{Binding Zpusob}" DisplayMemberPath="Nazev" HorizontalAlignment="Stretch" />
+                            <TextBlock Style="{StaticResource Popisek}" Text="{o:Preklad 'Kvalita (hrubší je rychlejší a světlejší)'}" />
+                            <ComboBox ItemsSource="{Binding Kvality}" SelectedItem="{Binding Kvalita}" DisplayMemberPath="Nazev" HorizontalAlignment="Stretch" />
+                            <TextBlock Style="{StaticResource Popisek}" Text="{o:Preklad 'Jas {0}', Hodnota=Jas}" />
+                            <Slider Minimum="-100" Maximum="100" Value="{Binding Jas}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                            <TextBlock Style="{StaticResource Popisek}" Text="{o:Preklad 'Kontrast {0}', Hodnota=Kontrast}" />
+                            <Slider Minimum="-100" Maximum="100" Value="{Binding Kontrast}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                            <TextBlock Style="{StaticResource Popisek}" Text="{o:Preklad 'Zesvětlit stíny {0}', Hodnota=Stiny}" />
+                            <Slider Minimum="0" Maximum="100" Value="{Binding Stiny}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                            <TextBlock Style="{StaticResource Popisek}" Text="{o:Preklad 'Doostřit {0}', Hodnota=Doostreni}" />
+                            <Slider Minimum="0" Maximum="100" Value="{Binding Doostreni}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                            <CheckBox Content="{o:Preklad 'Prohodit černou a bílou'}" IsChecked="{Binding Invertovat}" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Expander>
+                    <Expander Style="{StaticResource Sbalovaci}" Header="{o:Preklad 'Testovací mřížka'}" IsExpanded="{Binding Panely.Mrizka}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Popisek}" Margin="0,0,0,4" Text="{o:Preklad 'Výkon v % (řádky)'}" />
+                            <TextBox Text="{Binding MrizkaVykony}" />
+                            <TextBlock Style="{StaticResource Popisek}" Text="{o:Preklad 'Doba pálení v ms (sloupce)'}" />
+                            <TextBox Text="{Binding MrizkaDoby}" />
+                            <TextBlock Style="{StaticResource Popisek}" Text="{o:Preklad 'Velikost políčka'}" />
+                            <ComboBox ItemsSource="{Binding VelikostiPolicek}" SelectedItem="{Binding VelikostPolicka}" DisplayMemberPath="Nazev" HorizontalAlignment="Stretch" />
+                            <Button Content="{o:Preklad 'Vytvořit mřížku'}" Command="{Binding MrizkaPrikaz}" HorizontalAlignment="Stretch" Margin="0,10,0,0" />
+                        </StackPanel>
+                    </Expander>
+                    <Expander Style="{StaticResource Sbalovaci}" Header="{o:Preklad 'Podložka s měřítkem'}" IsExpanded="{Binding Panely.Podlozka}">
+                        <StackPanel>
+                            <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Tlumena}" Text="{o:Preklad 'Vypal ji na karton připevněný v gravírce. Čísla na kartonu pak odpovídají číslům na obrazovce.'}" />
+                            <Button Content="{o:Preklad 'Připravit podložku'}" Command="{Binding PodlozkaPrikaz}" HorizontalAlignment="Stretch" Margin="0,10,0,0" />
+                        </StackPanel>
+                    </Expander>
+                </StackPanel>
+            </ScrollViewer>
+
+            <Grid Grid.Column="1" Margin="14,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <o:PlochaGravirovani x:Name="Plocha" Bitmapa="{Binding Bitmapa, Mode=OneWay}" PoradiBodu="{Binding PoradiBodu, Mode=OneWay}" Vyber="{Binding Vyber, Mode=OneWay}"
+                                     PoziceX="{Binding PoziceX}" PoziceY="{Binding PoziceY}" Hotovo="{Binding Hotovo, Mode=OneWay}"
+                                     LaserSviti="{Binding LaserSviti, Mode=OneWay}" Obrys="{Binding Obrys, Mode=OneWay}"
+                                     Znacka="{Binding Znacka, Mode=OneWay}" ObrysMaterialu="{Binding ObrysMaterialu, Mode=OneWay}"
+                                     Vrstvy="{Binding VrstvyNaPlose, Mode=OneWay}" OdRadku="{Binding OdRadku, Mode=OneWay}" RezimOrezu="{Binding RezimOrezu, Mode=OneWay}" />
+                <Button Content="{Binding TextJazyka}" Command="{Binding PrepnoutJazykPrikaz}" HorizontalAlignment="Right" VerticalAlignment="Top" />
+                <Border HorizontalAlignment="Center" VerticalAlignment="Center" Background="#CC1D2129" CornerRadius="10" Padding="22,16" IsHitTestVisible="False">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding MaMotiv}" Value="False"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                                <DataTrigger Binding="{Binding Zamerovani}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                <DataTrigger Binding="{Binding MaVrstvy}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <TextBlock Text="{o:Preklad 'Přetáhni sem obrázek nebo vlevo napiš text'}" FontSize="15" />
+                </Border>
+
+                <Border Grid.Row="1" Style="{StaticResource Karta}" Margin="0,8,0,0" Visibility="{Binding PraceViditelna, Converter={StaticResource Viditelnost}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding TextPostupu}" FontSize="40" FontWeight="Light" MinWidth="112" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                            <TextBlock Text="{Binding TextStavu}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <ProgressBar Height="6" Maximum="1" Value="{Binding Postup, Mode=OneWay}" Foreground="{StaticResource Akcent}" Margin="0,8" />
+                            <WrapPanel TextElement.Foreground="{StaticResource Tlumena}">
+                                <TextBlock Margin="0,0,16,0"><Run Text="{o:Preklad 'Uplynulo '}" /><Run Text="{Binding TextUplynulo, Mode=OneWay}" Foreground="#E8EBF0" /></TextBlock>
+                                <TextBlock Margin="0,0,16,0"><Run Text="{o:Preklad 'Zbývá '}" /><Run Text="{Binding TextZbyva, Mode=OneWay}" Foreground="#E8EBF0" /></TextBlock>
+                                <TextBlock Margin="0,0,16,0" ToolTip="{o:Preklad 'Kde má stolek být. Když na něm dřevo stojí, zastav práci.'}"><Run Text="{o:Preklad 'Posun stolku '}" /><Run Text="{Binding TextStolku, Mode=OneWay}" Foreground="#E8EBF0" /></TextBlock>
+                                <TextBlock><Run Text="{o:Preklad 'Body '}" /><Run Text="{Binding TextBodu, Mode=OneWay}" Foreground="#E8EBF0" /></TextBlock>
+                            </WrapPanel>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Visibility="{Binding Pracuje, Converter={StaticResource Viditelnost}}">
+                                <Button Content="{Binding TextPauzy}" Command="{Binding PauzaPrikaz}" Padding="14,10" Margin="0,0,8,0" />
+                                <Button Style="{StaticResource Stop}" Content="{o:Preklad 'ZASTAVIT'}" Command="{Binding ZastavitPrikaz}" ToolTip="{o:Preklad 'Klávesa Esc'}" />
+                            </StackPanel>
+                            <Button Content="{Binding TextNavazani}" Command="{Binding NavazatPrikaz}" Padding="14,10" Margin="0,0,8,0" ToolTip="{o:Preklad 'Vypálí jen zbytek motivu; s materiálem nesmíš pohnout'}"
+                                    Visibility="{Binding LzePokracovatOdZastaveni, Converter={StaticResource Viditelnost}}" />
+                            <Button Content="{o:Preklad 'Zpět k úpravám'}" Command="{Binding NovaPracePrikaz}" Padding="14,10">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                        <Style.Triggers><DataTrigger Binding="{Binding Pracuje}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <Expander Style="{StaticResource Sbalovaci}" Header="{o:Preklad 'Gravírka'}" IsExpanded="{Binding Panely.Gravirka}">
+                        <StackPanel>
+                            <ComboBox ItemsSource="{Binding SeznamZarizeni}" SelectedItem="{Binding VybraneZarizeni}" DisplayMemberPath="Nazev"
+                                      DropDownOpened="PriRozbaleniZarizeni" IsEnabled="{Binding LzeMenitZarizeni}" HorizontalAlignment="Stretch" />
+                            <Button Content="{o:Preklad 'Připojit'}" Command="{Binding PripojitPrikaz}" HorizontalAlignment="Stretch" Margin="0,8,0,10" />
+                            <TextBlock Text="{Binding PopisZarizeni}" TextWrapping="Wrap" />
+                            <TextBlock Style="{StaticResource Popisek}" Margin="0,4,0,0"><Run Text="{o:Preklad 'Teplota '}" /><Run Text="{Binding TextTeploty, Mode=OneWay}" Foreground="#E8EBF0" /></TextBlock>
+                            <CheckBox Content="{o:Preklad 'Zvuk po dokončení'}" IsChecked="{Binding Zvuk}" Margin="0,8,0,0" />
+                            <Button Content="{o:Preklad 'Zkouška pojezdu'}" Command="{Binding ZkouskaPojezduPrikaz}" HorizontalAlignment="Stretch" Margin="0,8,0,0" ToolTip="{o:Preklad 'Tři čáry 15 mm; stolek při nich jede rychle, takže je vidět, jestli se při tisku hýbe'}" />
+                            <StackPanel Visibility="{Binding JeSimulator, Converter={StaticResource Viditelnost}}">
+                                <TextBlock Style="{StaticResource Popisek}" Text="{o:Preklad 'Rychlost simulace'}" />
+                                <ComboBox ItemsSource="{Binding RychlostiSimulace}" SelectedItem="{Binding RychlostSimulace}" DisplayMemberPath="Nazev" HorizontalAlignment="Stretch" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Expander>
+                    <Border Style="{StaticResource Karta}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Nadpis}" Text="{o:Preklad 'Velikost a umístění'}" />
+                            <Button Content="{o:Preklad 'Laser doprostřed'}" Command="{Binding LaserDoprostredPrikaz}" HorizontalAlignment="Stretch" Margin="0,0,0,8" ToolTip="{o:Preklad 'Laser najede na střed plochy a zůstane stát; materiál pak polož podle něj'}" />
+                            <StackPanel Visibility="{Binding Zamerovani, Converter={StaticResource Viditelnost}}">
+                                <TextBlock TextWrapping="Wrap" Text="{o:Preklad 'Laser stojí a slabě svítí na jednom bodu. Posouvej ho šipkami (Shift rychle, Ctrl jemně), nebo klikni na plochu.'}" />
+                                <TextBlock Style="{StaticResource Popisek}" Text="{Binding TextZnacky}" />
+                                <Button Content="{o:Preklad 'Tady bude střed tisku'}" Command="{Binding ZameritStredPrikaz}" HorizontalAlignment="Stretch" Margin="0,4,0,0" />
+                                <TextBlock Style="{StaticResource Popisek}" Text="{o:Preklad 'nebo zaměř oba rohy materiálu'}" />
+                                <Button Content="{Binding TextRohu}" Command="{Binding ZameritRohPrikaz}" HorizontalAlignment="Stretch" />
+                                <Button Content="{o:Preklad 'Zrušit zaměřování'}" Command="{Binding ZrusitZamerovaniPrikaz}" HorizontalAlignment="Stretch" Margin="0,12,0,0" ToolTip="{o:Preklad 'Klávesa Esc'}" />
+                            </StackPanel>
+                            <StackPanel>
+                            <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding Zamerovani}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+                            <Button Content="{o:Preklad 'Zaměřit materiál'}" Command="{Binding ZameritPrikaz}" HorizontalAlignment="Stretch" ToolTip="{o:Preklad 'Světlem laseru ukážeš, kde materiál leží'}" />
+                            <StackPanel Visibility="{Binding MaZamereni, Converter={StaticResource Viditelnost}}" Margin="0,8,0,0">
+                                <TextBlock Text="{Binding TextZamereni}" TextWrapping="Wrap" />
+                                <Button Content="{o:Preklad 'Zapomenout zaměření'}" Command="{Binding ZapomenoutZamereniPrikaz}" Margin="0,6,0,0" />
+                            </StackPanel>
+                            <Slider Margin="0,10,0,0" IsEnabled="{Binding LzeUpravovat}" Minimum="8" Maximum="{Binding MaxSirka}" Value="{Binding Sirka}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                            <TextBlock Text="{Binding PopisRozmeru}" TextWrapping="Wrap" Margin="0,6,0,8" />
+                            <WrapPanel>
+                                <Button Content="{o:Preklad 'Na střed'}" Command="{Binding NaStredPrikaz}" Margin="0,0,6,6" />
+                                <Button Content="{o:Preklad 'Otočit'}" Command="{Binding OtocitPrikaz}" Margin="0,0,6,6" />
+                                <Button Content="{o:Preklad 'Zrcadlit'}" Command="{Binding ZrcadlitPrikaz}" Margin="0,0,6,6" />
+                                <Button Content="{Binding TextOrezu}" Command="{Binding OriznoutPrikaz}" Margin="0,0,6,6" ToolTip="{o:Preklad 'Potom na ploše myší vyber, co má zůstat'}" />
+                                <Button Content="{o:Preklad 'Vrátit ořez'}" Command="{Binding VratitOrezPrikaz}" Margin="0,0,0,6" />
+                            </WrapPanel>
+                            <TextBlock Style="{StaticResource Popisek}" Margin="0,2,0,4" Text="{o:Preklad 'Zarovnat ke kraji'}" />
+                            <UniformGrid Rows="1">
+                                <Button Content="←" ToolTip="{o:Preklad 'K levému kraji'}" AutomationProperties.Name="{o:Preklad 'K levému kraji'}" Command="{Binding VlevoPrikaz}" HorizontalAlignment="Stretch" Margin="0,0,4,4" />
+                                <Button Content="→" ToolTip="{o:Preklad 'K pravému kraji'}" AutomationProperties.Name="{o:Preklad 'K pravému kraji'}" Command="{Binding VpravoPrikaz}" HorizontalAlignment="Stretch" Margin="0,0,4,4" />
+                                <Button Content="↑" ToolTip="{o:Preklad 'K hornímu kraji'}" AutomationProperties.Name="{o:Preklad 'K hornímu kraji'}" Command="{Binding NahoruPrikaz}" HorizontalAlignment="Stretch" Margin="0,0,4,4" />
+                                <Button Content="↓" ToolTip="{o:Preklad 'K dolnímu kraji'}" AutomationProperties.Name="{o:Preklad 'K dolnímu kraji'}" Command="{Binding DoluPrikaz}" HorizontalAlignment="Stretch" Margin="0,0,4,4" />
+                            </UniformGrid>
+                            <Button Content="{Binding TextObrysu}" Command="{Binding ObrysPrikaz}" HorizontalAlignment="Stretch" Margin="0,4,0,0" />
+                            <TextBlock Style="{StaticResource Popisek}" Margin="0,8,0,0" FontSize="12" TextWrapping="Wrap" Text="{o:Preklad 'Laser slabě objíždí okraj motivu. Posouvej motiv myší, dokud obrys nesedí na materiál.'}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,8,0,0">
+                                <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding VarovaniKraje}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+                                <TextBlock Text="{Binding VarovaniKraje}" TextWrapping="Wrap" Foreground="{StaticResource Akcent}" />
+                                <Button Content="{Binding TextUvolneni}" Command="{Binding UvolnitKrajPrikaz}" HorizontalAlignment="Stretch" Margin="0,6,0,0" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding Upozorneni}" TextWrapping="Wrap" Foreground="{StaticResource Akcent}" Margin="0,8,0,0">
+                                <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><DataTrigger Binding="{Binding Upozorneni}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Karta}">
+                        <StackPanel>
+                            <StackPanel IsEnabled="{Binding LzeMenitHodnoty}">
+                                <TextBlock Style="{StaticResource Nadpis}" Text="{o:Preklad 'Pálení'}" />
+                                <ComboBox ItemsSource="{Binding Materialy}" SelectedItem="{Binding Material}" DisplayMemberPath="Zobrazeni" HorizontalAlignment="Stretch" />
+                                <TextBlock Style="{StaticResource Popisek}" Text="{o:Preklad 'Výkon {0} %', Hodnota=Vykon}" />
+                                <Slider Minimum="1" Maximum="100" Value="{Binding Vykon}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                                <TextBlock Style="{StaticResource Popisek}" Text="{o:Preklad 'Doba pálení {0} ms na bod', Hodnota=DobaMs}" />
+                                <Slider Minimum="1" Maximum="100" Value="{Binding DobaMs}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                                <StackPanel Visibility="{Binding LzeMenitPriPaleni, Converter={StaticResource Viditelnost}}">
+                                    <TextBlock Style="{StaticResource Popisek}" Text="{Binding TextPouzitych}" />
+                                    <CheckBox IsChecked="{Binding SouhlasZmeny}" Margin="0,0,0,8" Visibility="{Binding JeSilnaZmena, Converter={StaticResource Viditelnost}}">
+                                        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Akcent}" Text="{Binding TextSilneZmeny, Mode=OneWay}" />
+                                    </CheckBox>
+                                    <Button Style="{StaticResource Hlavni}" Content="{o:Preklad 'Použít na zbytek'}" Command="{Binding PouzitPriPaleniPrikaz}" HorizontalAlignment="Stretch" ToolTip="{o:Preklad 'Pošle nové hodnoty do běžícího pálení'}" />
+                                </StackPanel>
+                                <TextBlock Style="{StaticResource Popisek}" TextWrapping="Wrap" FontSize="12" Text="{o:Preklad 'Vyzkoušené je jen „Dřevo“ a tvoje materiály. Ostatní jsou z modelu KZ3000 a jsou mnohem silnější.'}" />
+                                <Expander Style="{StaticResource SbalovaciVnitrni}" Header="{o:Preklad 'Uložit nastavení jako materiál'}" IsExpanded="{Binding Panely.Material}">
+                                    <StackPanel>
+                                        <TextBox Text="{Binding NazevMaterialu, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" />
+                                        <WrapPanel Margin="0,8,0,0">
+                                            <Button Content="{o:Preklad 'Uložit'}" Command="{Binding UlozitMaterialPrikaz}" Margin="0,0,6,0" />
+                                            <Button Content="{o:Preklad 'Smazat vybraný'}" Command="{Binding SmazatMaterialPrikaz}" />
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Expander>
+                            </StackPanel>
+                            <Expander Style="{StaticResource SbalovaciVnitrni}" Header="{o:Preklad 'Navázat na přerušený tisk'}" IsExpanded="{Binding Panely.Navazani}">
+                                <StackPanel IsEnabled="{Binding LzeUpravovat}">
+                                    <Slider IsEnabled="{Binding LzeNavazat}" Minimum="0" Maximum="{Binding MaxOdRadku}" Value="{Binding OdRadku}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                                    <TextBlock Text="{Binding TextOdRadku}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Expander>
+                            <TextBlock Margin="0,10,0,12" FontSize="15"><Run Text="{o:Preklad 'Doba práce '}" Foreground="{StaticResource Tlumena}" /><Run Text="{Binding OdhadCasu, Mode=OneWay}" FontWeight="SemiBold" /></TextBlock>
+                            <Button Style="{StaticResource Hlavni}" Content="{o:Preklad 'Gravírovat…'}" Command="{Binding PripravitPrikaz}" HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                    </Border>
+                    <Expander Style="{StaticResource Sbalovaci}" Header="{o:Preklad 'Historie tisků'}" IsExpanded="{Binding Panely.Historie}">
+                        <StackPanel>
+                            <ListBox ItemsSource="{Binding Historie}" SelectedItem="{Binding VybranyTisk}" DisplayMemberPath="Popis" MaxHeight="260" ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+                            <Button Content="{o:Preklad 'Použít výkon, čas a kvalitu'}" Command="{Binding PouzitZHistoriePrikaz}" HorizontalAlignment="Stretch" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Expander>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <Border VerticalAlignment="Top" HorizontalAlignment="Center" Background="#8E1F2A" CornerRadius="8" Padding="16,10" Margin="0,18,0,0" MaxWidth="640">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Style.Triggers><DataTrigger Binding="{Binding Chyba}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers>
+                </Style>
+            </Border.Style>
+            <TextBlock Text="{Binding Chyba}" Foreground="White" TextWrapping="Wrap" />
+        </Border>
+
+        <Grid Background="#B3000000" Visibility="{Binding PotvrzeniViditelne, Converter={StaticResource Viditelnost}}">
+            <Border Background="{StaticResource Panel}" CornerRadius="12" Padding="28" Width="500" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel>
+                    <TextBlock Text="{o:Preklad 'Spustit gravírování?'}" FontSize="20" FontWeight="SemiBold" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,10,0,0" Text="{Binding TextPotvrzeni}" />
+                    <TextBlock Margin="0,12,0,0"><Run Text="{Binding TextParametru, Mode=OneWay}" /></TextBlock>
+                    <TextBlock TextWrapping="Wrap" Margin="0,12,0,0" Text="{o:Preklad 'Laser teď slabě objíždí okraj tisku. Počkej, až objede celý, a sleduj, jestli stolek dojede všude.'}" />
+                    <TextBlock Text="{Binding VarovaniKraje}" TextWrapping="Wrap" Foreground="{StaticResource Akcent}" Margin="0,12,0,0">
+                        <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><DataTrigger Binding="{Binding VarovaniKraje}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                    </TextBlock>
+                    <CheckBox IsChecked="{Binding SouhlasSilne}" Margin="0,16,0,0" Visibility="{Binding JeSilne, Converter={StaticResource Viditelnost}}">
+                        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Akcent}" Text="{Binding TextSilne, Mode=OneWay}" />
+                    </CheckBox>
+                    <CheckBox IsChecked="{Binding ObrysSedi}" Margin="0,16,0,0">
+                        <TextBlock TextWrapping="Wrap" Text="{o:Preklad 'Obrys sedí na materiál a stolek dojel všude'}" />
+                    </CheckBox>
+                    <CheckBox IsChecked="{Binding Souhlas}" Margin="0,10,0,20">
+                        <TextBlock TextWrapping="Wrap" Text="{o:Preklad 'Mám brýle pro 445 nm, větrám, materiál je upevněný a u gravírky zůstanu'}" />
+                    </CheckBox>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="{o:Preklad 'Zrušit'}" Command="{Binding ZrusitPotvrzeniPrikaz}" Padding="14,10" Margin="0,0,8,0" ToolTip="{o:Preklad 'Vypne obrys'}" />
+                        <Button Content="{o:Preklad 'Upravit polohu'}" Command="{Binding UpravitPolohuPrikaz}" Padding="14,10" Margin="0,0,8,0" ToolTip="{o:Preklad 'Obrys zůstane svítit'}" />
+                        <Button Style="{StaticResource Hlavni}" Content="{o:Preklad 'Spustit gravírování'}" Command="{Binding SpustitPrikaz}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NejeGravirka.App/NejeGravirka.App.csproj" />
+    <Project Path="src/NejeGravirka.Jadro/NejeGravirka.Jadro.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NejeGravirka.Testy/NejeGravirka.Testy.csproj" />
+  </Folder>
+</Solution>
